@@ -1,0 +1,27 @@
+{
+  "name": "バンショカメラ｜板書の記録",
+  "short_name": "バンショカメラ",
+  "description": "黒板・ホワイトボードを撮ると、ななめを四すみでまっすぐに直し、影やムラを消してくっきり。黒板は印刷向けに白黒反転も。クラス・教科・時間・日付つきで保存し、欠席した生徒用に印刷・画像で保存できます。写真は端末の中だけ。",
+  "id": "/bansho-camera/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f6f8",
+  "theme_color": "#334155",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
