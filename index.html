@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'none'; form-action 'none'">
 <title>バンショカメラ｜黒板を撮って台形補正・影消し・白黒化、日付つきで保存</title>
 <meta name="description" content="黒板・ホワイトボードを撮ると、ななめを四すみでまっすぐに直し、影やムラを消してくっきり。黒板は印刷向けに白黒反転も。クラス・教科・時間・日付つきで保存し、欠席した生徒用に印刷・画像で保存できます。写真は端末の中だけ。">
-<meta name="theme-color" content="#334155">
+<meta name="theme-color" content="#104333">
 <meta property="og:title" content="バンショカメラ｜黒板を撮って台形補正・影消し・白黒化、日付つきで保存">
 <meta property="og:type" content="website">
 <meta property="og:description" content="黒板・ホワイトボードを撮ると、ななめを四すみでまっすぐに直し、影やムラを消してくっきり。黒板は印刷向けに白黒反転も。クラス・教科・時間・日付つきで保存し、欠席した生徒用に印刷・画像で保存できます。写真は端末の中だけ。">
@@ -132,17 +132,74 @@ dialog::backdrop{background:rgba(10,20,30,.45)}
 #view .bar button{background:#333;color:#fff;border-radius:8px;padding:6px 10px;font-weight:800}
 #view .pv{flex:1;overflow:hidden;touch-action:none;position:relative}
 #view .pv img{position:absolute;left:0;top:0;transform-origin:0 0;user-select:none;-webkit-user-drag:none}
+@font-face{font-family:Chalk;src:url(yusei.ttf);font-display:swap}
+@media screen{
+:root{--a:#145648;--a2:#174c41;--a3:#e0eee5;--card:#fffef9;--text:#203e36;--muted:#586760;--bg:#f6f4eb;--line:#dbdfd5;--line2:#95afa6;--rad:11px;--shadow:0 3px 7px #3523110a;--chalk:Chalk,var(--font)}
+body{background:radial-gradient(#85795320 .8px,transparent 1px) 0 0/16px 16px;min-height:100vh}
+.wrap{max-width:1110px;padding:20px 22px calc(25px + env(safe-area-inset-bottom))}
+.logo{font:27px var(--chalk);letter-spacing:.04em}.logo .ic{transform:rotate(-6deg);border-radius:10px}.ic svg{width:28px;height:28px;color:#ffdd7b}
+.hdr-r{font:18px var(--chalk);transform:rotate(-3deg);border-bottom:3px solid #f5cb57}
+nav.tabs{border-bottom:1px solid #bbbfaf;gap:12px;margin:5px 0 22px;padding:0}
+nav.tabs button,nav.tabs button.on{display:flex;align-items:center;justify-content:center;gap:7px;background:transparent;border:none;border-radius:0;padding:12px 19px;border-bottom:3px solid transparent}
+nav.tabs button.on{color:var(--a);border-color:var(--a)}
+button:hover{filter:brightness(.94)}
+.studio{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(315px,1fr);gap:24px;align-items:start}
+.board{color:#fffdef;background:#08372a url(board.webp) center/100% 100%;border:5px solid #ac7545;border-radius:7px;box-shadow:inset 0 4px 12px #0006,0 5px 9px #49280928;text-align:center;overflow:hidden}
+.board:after{content:"";display:block;background:url(rail.webp) center bottom/100% 100%;aspect-ratio:1122/132;margin-bottom:-3px}
+.board h1{margin:0;font:clamp(26px,3.6vw,42px) var(--chalk);letter-spacing:.04em;padding:23px 0 0 .7em}
+.diagram{display:block;width:76%;margin:16px auto 0}
+.board p{font-size:clamp(12px,1.45vw,16px);margin:8px 0 22px}
+.pick{display:flex;justify-content:center;gap:14px;padding:0 12px}
+.pick button{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:bold;font-size:17px;padding:14px 22px;border-radius:8px;border:1.5px solid #fffced;box-shadow:0 2px 3px #0002}
+#launch{background:#ffda70;border-color:#ffda70;color:#163d33}
+#err:not(:empty){padding:12px 10px 0;color:#ffde97}
+#live{padding:10px 10px 0}#live .row{justify-content:space-between;margin-bottom:10px}#camSel{color:var(--text);max-width:68%}
+#live p{margin-bottom:0}.cam .snap{background:#fffc;box-shadow:0 0 0 2px #3336;outline:2px solid #133c36;outline-offset:-6px}
+.paper{border:1px solid #dedacf;background:linear-gradient(to right,transparent 13px,#edbaba 13px 14px,transparent 14px),repeating-linear-gradient(#fffef8 0 35px,#e4ece9 35px 36px);padding:20px 22px 16px 29px;box-shadow:1px 3px 5px #49381812,3px 4px #fffdf5,4px 5px #d7d5ca}
+.paper h2,.recent h2,.card h2,.dlg-h{font:22px var(--chalk)}
+.paper h2,.recent h2{margin:0 0 13px;text-decoration:underline 6px #ffe294;text-underline-offset:-2px;text-decoration-skip-ink:none}
+.paper small{font:13px var(--font);margin-left:12px;color:var(--muted);display:inline-block}
+.seg{width:100%;flex-wrap:nowrap;background:#f2f1e9;margin-bottom:8px}.seg button{flex:1;padding:9px 0;white-space:nowrap}.seg button.on{background:var(--a);color:white}
+.paper .ck{display:flex;min-height:37px}.paper .ck input{margin-left:0}
+.paper .ck+h2{margin-top:22px}.paper .fld{display:flex;align-items:center;gap:10px}.paper .fld span{width:4em;flex:none;margin:0}
+.paper .grid3{display:block}.inp{font-size:16px;border:1px solid var(--line2);border-radius:7px}
+.recent{margin:26px 0}.gi{padding:7px;border-radius:3px;box-shadow:var(--shadow);overflow-wrap:anywhere}.gi .ck2{right:12px;top:12px}
+.card{padding:20px}.dlg-h{background:#104333 url(board.webp) center/cover;color:#fff}
+#crop .h{background:#ffcc44bb;border-color:#fff}.btn,.chip{border-radius:8px}
+@media(max-width:820px){
+.wrap{max-width:680px;padding:9px 12px 25px}.studio{grid-template-columns:100%;gap:16px}
+.logo{font-size:22px}.logo .ic{width:33px;height:33px}.hdr-r{font-size:15px}
+nav.tabs{justify-content:space-between;gap:0;margin:0 0 13px}nav.tabs button,nav.tabs button.on{padding:9px 6px;font-size:14px;gap:4px}
+.board h1{font-size:clamp(22px,6.9vw,34px);padding-top:14px}.diagram{margin-top:9px;width:80%}
+.pick{gap:9px;padding:0 8px}.pick button{font-size:clamp(13px,3.7vw,17px);padding:12px 0;gap:4px;flex:1}
+.board p{font-size:clamp(10px,3.15vw,15px);margin:6px 0 14px}
+.paper{padding:12px 14px 8px 24px}.paper h2{font-size:18px;margin-bottom:9px}.paper .ck+h2{margin-top:12px}.paper .ck{min-height:32px}
+.paper .grid3,.dlg-b .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.paper .fld{display:block}.grid3 .inp{padding:8px 2px;font-size:16px}.paper .fld span{margin-bottom:4px}
+.grid2,.gal{grid-template-columns:100%}.gal{grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr))}
+}
+}
+@media screen{
+ header.top .zm-badge{margin-left:12px}
+ @media(max-width:560px){header.top .zm-badge{display:none!important}}
+ #toast:not(.on){visibility:hidden}
+}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.days button{min-height:46px;padding:2px;border-radius:6px;background:var(--bg);font-weight:800}.days small{display:block;font-size:11px;color:#145648}.days button.active{background:#ffde83}
+.tools{border-top:1px dashed var(--line2);padding-top:10px;margin-top:12px}
+#dlg img{max-height:55vh;object-fit:contain}
 </style>
+<script src="qrcode.js"></script>
+<style>.dlg-f{padding:10px;gap:5px}.dlg-f .btn{font-size:14px;padding:9px 10px}dialog[open]{max-height:94dvh;display:flex;flex-direction:column}.dlg-b{min-height:0}.dlg-f,.dlg-h{flex:none}</style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
-    <div class="logo" id="logo"><div class="ic">板</div><div>バンショカメラ<small>板書の記録</small></div></div>
+    <div class="logo" id="logo"><div class="ic">板</div><div>バンショカメラ</div></div>
     <div class="hdr-r" id="hdrR"></div>
   </header>
   <nav class="tabs" id="tabs"></nav>
   <main id="main"></main>
-  <footer class="small muted">データはこの端末（ブラウザ）の中だけに保存され、どこにも送信されません。ときどき「バックアップ」から書き出しを。</footer>
+  <footer class="small muted">写真はこのブラウザ内に保存されます。大切な板書は「保存した板書」から画像で保存してください。</footer>
 </div>
 <div id="print"></div>
 <dialog id="dlg"></dialog>
@@ -247,33 +304,142 @@ const toBlob=cv=>new Promise(r=>cv.toBlob(r,'image/jpeg',.9));
 const loadImg=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src});
 
 const TABS=[['cam','撮る'],['gal','保存した板書'],['set','設定']];
-function render(){$('#tabs').innerHTML=TABS.map(([k,n])=>`<button class="${S.tab===k?'on':''}" data-tab="${k}">${n}</button>`).join('');$('#hdrR').innerHTML='';if(S.tab!=='cam')stopCam();({cam:vCam,gal:vGal,set:vSet})[S.tab]()}
+const icons={
+ cam:'M3 6h4l2-3h6l2 3h4q1 0 1 2v11q0 1-2 1H4q-2 0-2-2V8q0-2 1-2ZM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0M18 9h1',
+ gal:'M3 7h15v14H3zM7 3h15v14M4 18l5-5 3 3 2-2 4 4M14 10h.1',
+ set:'M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10M11 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0M11 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0'
+};
+function icon(k){return `<svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[k]}"/></svg>`}
+$('.logo .ic').innerHTML=icon('cam');
+function render(){
+ $('#tabs').innerHTML=TABS.map(([k,n])=>`<button class="${S.tab===k?'on':''}" aria-pressed="${S.tab===k}" data-tab="${k}">${icon(k)}${n}</button>`).join('');
+ $('#hdrR').textContent=jpD(TODAY());
+ if(S.tab!=='cam')stopCam();
+ ({cam:vCam,gal:vGal,set:vSet})[S.tab]()
+}
 function metaHTML(m=S.meta,named=''){return `<div class="grid3"><label class="fld"><span>クラス</span><select class="inp w100" ${named?'name="cls"':'data-meta="cls"'}><option value="">—</option>${S.classes.map(c=>`<option ${m.cls===c?'selected':''}>${esc(c)}</option>`).join('')}</select></label><label class="fld"><span>教科</span><select class="inp w100" ${named?'name="subj"':'data-meta="subj"'}><option value="">—</option>${S.subjects.map(c=>`<option ${m.subj===c?'selected':''}>${esc(c)}</option>`).join('')}</select></label><label class="fld"><span>時間</span><select class="inp w100" ${named?'name="per"':'data-meta="per"'}><option value="">—</option>${['1','2','3','4','5','6','7'].map(p=>`<option value="${p}" ${m.per===p?'selected':''}>${p}時間目</option>`).join('')}</select></label></div>`}
-function vCam(){$('#main').innerHTML=`<div class="card"><h2>板書を撮る<span class="r"><select class="inp" id="camSel"></select><label class="btn sm ghost">🖼 写真から<input type="file" accept="image/*" multiple id="fileIn" hidden></label></span></h2>
-  <div class="row" style="margin-bottom:8px"><div class="seg">${[['chalk','黒板'],['white','ホワイトボード']].map(([k,n])=>`<button class="${S.kind===k?'on':''}" data-kind="${k}">${n}</button>`).join('')}</div><label class="ck"><input type="checkbox" id="enh" ${S.enh?'checked':''}>影・ムラをとってくっきり</label>${S.kind==='chalk'?`<label class="ck"><input type="checkbox" id="inv" ${S.inv?'checked':''}>白黒反転（印刷向け）</label>`:''}</div>
-  ${metaHTML()}<div class="cam"><video id="vid" playsinline muted autoplay></video><button class="snap" data-act="snap"></button></div><p class="small muted">板の四すみが入るように撮ると、自動でまっすぐにします（あとで直せます）。</p></div>
-  ${SHOTS.length?`<div class="card"><h2>さいきん</h2><div class="gal">${SHOTS.slice(-3).reverse().map(giHTML).join('')}</div></div>`:''}`;startCam()}
+const diagram=`<svg class="diagram" aria-hidden="true" viewBox="0 0 360 134" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4">
+<defs><filter id="dust" x="-10%" width="120%"><feTurbulence type="fractalNoise" baseFrequency=".35" numOctaves="3" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="2"/></filter></defs>
+<g filter="url(#dust)">
+<path d="M21 10L132 26L131 104L20 116Z M19 12L129 27 M29 111L128 103 M44 86L44 37L109 85Z M44 76h10v10"/>
+<path stroke="#ffde78" d="M46 38L109 85 M44 38L107 85M9 8L3 2M7 20L1 19M143 17l6-8M145 26l10-3"/>
+<path d="M32 54q10-3 4 5q7 6-4 7 M74 90l-4 6h8m-3-5v10 M76 48q3-6 7-2q2 3-4 6v2m0 4h.1"/>
+<path stroke="#ffde78" stroke-width="3" d="M153 74Q184 48 217 65L205 52M217 65l-18 5"/>
+<g transform="rotate(5 287 67)"><path fill="#fffdea" d="M236 15H326L342 31V119H236Z"/>
+<g stroke="#184c43"><path d="M325 15v17h16M252 87V39L315 87Z M252 78h9v9 M243 58q9-4 4 4q6 6-4 6M283 92l-4 6h8m-3-5v9M298 46h-7l-1 6q10-3 5 5l-5 1"/>
+<path stroke="#dd6649" d="M257 110h58 M276 22h27"/></g></g></g></svg>`;
+let cameraOpen=false;
+function vCam(){
+ $('#main').innerHTML=`${nextDate?`<div class="note row">${jpD(nextDate)} に保存 <button class="btn sm ghost" data-act="cancelDay">指定を解除</button></div>`:''}<div class="studio">
+ <section class="board">
+ <div id="intro" ${cameraOpen?'hidden':''}>
+ <h1>板書を、プリントに。</h1>
+ ${diagram}
+ <p>斜めから撮っても、四すみを合わせてまっすぐに。</p>
+ <div class="pick"><button id="launch">${icon('cam')}カメラで撮る</button><button id="photo">${icon('gal')}写真から選ぶ</button></div>
+ <div role="status" id="err"></div></div>
+ <input type="file" accept="image/*" multiple id="fileIn" hidden>
+ <div id="live" ${cameraOpen?'':'hidden'}>
+ <div class="row"><button id="back">← 戻る</button><select class="inp" aria-label="カメラを選択" id="camSel"></select></div>
+ <div class="cam"><video id="vid" playsinline muted autoplay></video><button class="snap" aria-label="撮影" data-act="snap"></button></div>
+ <p>板の四すみを画面に入れて撮影してください。</p></div>
+ </section>
+ <section class="paper">
+ <h2>仕上がり</h2>
+ <div class="seg">${[['chalk','黒板'],['white','ホワイトボード']].map(([k,n])=>`<button aria-pressed="${S.kind===k}" class="${S.kind===k?'on':''}" data-kind="${k}">${n}</button>`).join('')}</div>
+ <label class="ck"><input type="checkbox" id="enh" ${S.enh?'checked':''}>影・ムラをとってくっきり</label>${S.kind==='chalk'?`<label class="ck"><input type="checkbox" id="inv" ${S.inv?'checked':''}>白黒反転（印刷向け）</label>`:''}
+ <h2>授業の記録<small>任意</small></h2>${metaHTML()}</section></div>
+ ${SHOTS.length?`<div class="recent"><h2>最近の板書</h2><div class="gal">${SHOTS.slice(-3).reverse().map(giHTML).join('')}</div></div>`:''}`;
+ $('#photo').onclick=()=>$('#fileIn').click();
+ $('#launch').onclick=()=>{cameraOpen=true;$('#intro').hidden=true;$('#live').hidden=false;startCam()};
+ $('#back').onclick=()=>{stopCam();vCam()};
+ if(cameraOpen)startCam()
+}
 let SEL=new Set();
-function giHTML(s){return `<div class="gi ${SEL.has(s.id)?'sel':''}" data-open="${s.id}"><img src="${s.url}" alt=""><div class="ck2" data-tsel="${s.id}">${SEL.has(s.id)?'✓':''}</div><div class="m">${jpD(s.date)} ${esc(s.cls||'')} ${esc(s.subj||'')} ${s.per?s.per+'限':''}<div class="small muted">${esc(s.memo||'')}</div></div></div>`}
-function vGal(){const f=S.filt;const L=SHOTS.filter(s=>!f||s.cls===f||s.subj===f).slice().reverse();const byD={};L.forEach(s=>(byD[s.date]=byD[s.date]||[]).push(s));
-  $('#main').innerHTML=`<div class="card"><div class="chips"><button class="chip sm ${!f?'on':''}" data-filt="">ぜんぶ</button>${[...S.classes,...S.subjects].map(x=>`<button class="chip sm ${f===x?'on':''}" data-filt="${esc(x)}">${esc(x)}</button>`).join('')}</div>
-   <div class="row" style="margin-top:8px"><span class="small b">${SEL.size}枚えらんでいます</span><button class="btn sm main" data-act="printSel" ${SEL.size?'':'disabled'}>🖨 欠席者用に印刷</button><button class="btn sm ghost" data-act="dlSel" ${SEL.size?'':'disabled'}>画像で保存</button><button class="btn sm ghost" data-act="delSel" ${SEL.size?'':'disabled'}>消す</button>${SEL.size?'<button class="btn sm ghost" data-act="clrSel">えらぶのをやめる</button>':''}</div></div>
-   ${Object.entries(byD).map(([d,A])=>`<h3>${jpD(d)}</h3><div class="gal">${A.map(giHTML).join('')}</div>`).join('')||'<div class="card"><div class="empty">まだありません</div></div>'}`}
+function giHTML(s){return `<div class="gi ${SEL.has(s.id)?'sel':''}" data-open="${s.id}"><img src="${s.url}" alt=""><div class="ck2" data-tsel="${s.id}">${SEL.has(s.id)?'✓':''}</div><div class="m">${jpD(s.date)} ${esc(s.cls||'')} ${esc(s.subj||'')} ${s.per?s.per+'限':''}<div class="small muted">${esc(s.memo||'')}</div>${s.folder?'<span class="badge">'+esc(s.folder)+'</span>':''}</div></div>`}
+let folder='',day='',month=TODAY().slice(0,7),calendar=false,query='',nextDate='';
+function folders(){return [...new Set([...(S.folders||[]),...SHOTS.map(s=>s.folder)].filter(Boolean))]}
+function opts(value){return '<option value="">未分類</option>'+folders().map(n=>`<option ${value===n?'selected':''}>${esc(n)}</option>`).join('')}
+function folderField(v){return `<label class="fld"><span>板書フォルダ</span><select class="inp w100" name="folder">${opts(v)}</select></label>`}
+function resetList(){SEL.clear();day='';render()}
+async function newFolder(){
+ let r=await dialogOpen('板書フォルダを作る','<label class="fld"><span>フォルダ名</span><input class="inp w100" maxlength="48" name="folder" placeholder="例　１年 数学"></label>',[['やめる','ghost','no'],['作成','main','ok']])
+ if(r.v!=='ok')return;
+ let n=r.data.folder.trim();if(!n)return toast('フォルダ名を入力してください');
+ S.folders=[...new Set([...folders(),n])];save();return n
+}
+function monthGrid(list){
+ const [y,m]=month.split('-').map(Number),d=new Date(y,m-1,1),count={};
+ for(let s of list)count[s.date]=(count[s.date]||0)+1;
+ return `<div class="row" style="justify-content:space-between;margin:14px 0"><button class="btn sm" data-act="prev">前月</button><strong>${y}年${m}月</strong><button class="btn sm" data-act="next">翌月</button></div><div class="days">${[...'日月火水木金土'].map(k=>'<span>'+k+'</span>').join('')}${'<span></span>'.repeat(d.getDay())}${Array.from({length:new Date(y,m,0).getDate()},(_,i)=>{
+ const key=month+'-'+pad2(i+1);
+ return `<button class="${key===day?'active':''}" data-day="${key}">${i+1}<small>${count[key]?count[key]+'枚':''}</small></button>`
+ }).join('')}</div>${day?`<div class="row" style="margin-top:10px"><b>${jpD(day)}</b><button class="btn sm main" data-act="addDay">この日に追加</button><button class="btn sm" data-act="allDays">月全体</button></div>`:'<p class="small">日付を押すと、その日の板書を確認・追加できます。</p>'}`
+}
+function vGal(){
+ const f=S.filt,L=SHOTS.filter(s=>(!f||s.cls===f||s.subj===f)&&(!folder||(s.folder||'')===folder)&&(!query||(s.memo||'').includes(query))).reverse();
+ const visible=L.filter(s=>!calendar||(day?s.date===day:s.date.startsWith(month)));
+ const ids=new Set(visible.map(s=>s.id));for(let id of SEL)if(!ids.has(id))SEL.delete(id);
+ const byD={};visible.forEach(s=>(byD[s.date]=byD[s.date]||[]).push(s));
+ $('#main').innerHTML=`<div class="card">
+ <div class="row"><select class="inp" aria-label="板書フォルダ" style="flex:1" id="folder"><option value="">すべての板書</option>${opts(folder).split('</option>').slice(1).join('</option>')}</select><button class="btn sm" data-act="create">＋ フォルダ</button></div>
+ <div class="row" style="margin:10px 0"><input type="search" id="search" class="inp" style="flex:1" aria-label="メモ検索" placeholder="単元名・メモを検索" value="${esc(query)}"><button class="btn sm" data-act="search">検索</button></div>
+ <div class="chips"><button class="chip sm ${!f?'on':''}" data-filt="">ぜんぶ</button>${[...S.classes,...S.subjects].map(x=>`<button class="chip sm ${f===x?'on':''}" data-filt="${esc(x)}">${esc(x)}</button>`).join('')}<button class="chip sm ${calendar?'on':''}" data-act="calendar">${calendar?'一覧へ':'カレンダー'}</button><button class="chip sm" data-act="linkQR">リンクをQRに</button></div>
+ ${calendar?monthGrid(L):''}
+ ${SEL.size?`<div class="row tools"><b>${SEL.size}枚選択中</b><button class="btn sm" data-act="move">フォルダへ移動</button><button class="btn sm main" data-act="students">生徒用PDF</button><button class="btn sm main" data-act="share">子どもたちに共有</button><button class="btn sm main" data-act="printSel">欠席者用に印刷</button><button class="btn sm ghost" data-act="dlSel">画像で保存</button><button class="btn sm ghost" data-act="delSel">消す</button><button class="btn sm" data-act="clrSel">選択解除</button></div>`:'<div class="small muted" style="margin-top:10px">写真右上の丸で選択 → 子どもたちに共有・印刷</div>'}</div>
+ ${Object.keys(byD).sort().reverse().map(d=>`<h3>${esc(d)}　${byD[d].length}枚</h3><div class="gal">${byD[d].map(giHTML).join('')}</div>`).join('')||'<div class="card empty">該当する板書はありません</div>'}`
+}
+function shiftMonth(n){const d=parseD(month+'-01');d.setMonth(d.getMonth()+n);month=ymd(d).slice(0,7);resetList()}
+document.addEventListener('click',e=>{const d=e.target.closest('[data-day]');if(d){day=d.dataset.day;SEL.clear();render()}})
+document.addEventListener('keydown',e=>{if(e.target.id==='search'&&e.key==='Enter')ACT.search()})
+function writeShots(rows){
+ return new Promise((resolve,reject)=>{
+ const st=store('readwrite'),tx=st.transaction;tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error);
+ for(const {url,...data} of rows)st.put(data)
+ })
+}
+// 生徒用PDFは選んだ画像を再描画し、元ファイルや先生用情報は埋め込まない
+async function studentPDF(rows){
+ let bytes=[],offsets=[0],length=0;
+ function add(v){let a=typeof v==='string'?new TextEncoder().encode(v):v;bytes.push(a);length+=a.length}
+ function obj(i,s){offsets[i]=length;add(i+' 0 obj\n'+s+'\n')}
+ add('%PDF-1.4\n');obj(1,'<< /Type /Catalog /Pages 2 0 R >>\nendobj');
+ obj(2,'<< /Type /Pages /Count '+rows.length+' /Kids ['+rows.map((_,i)=>(3+i*3)+' 0 R').join(' ')+'] >>\nendobj');
+ for(let [i,s] of rows.entries()){
+ const im=await loadImg(s.url),w=im.naturalWidth,h=im.naturalHeight,c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0);
+ const data=new Uint8Array(await (await new Promise(r=>c.toBlob(r,'image/jpeg',.95))).arrayBuffer());
+ const W=w>=h?842:595,H=1437-W,k=Math.min((W-32)/w,(H-32)/h),n=3+i*3;
+ obj(n,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /I ${n+1} 0 R >> >> /Contents ${n+2} 0 R >>\nendobj`);
+ obj(n+1,`<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${data.length} >>\nstream`);
+ add(data);add('\nendstream\nendobj\n');
+ const draw=`q ${w*k} 0 0 ${h*k} ${(W-w*k)/2} ${(H-h*k)/2} cm /I Do Q\n`;
+ obj(n+2,`<< /Length ${draw.length} >>\nstream\n${draw}endstream\nendobj`);
+ }
+ const start=length;add('xref\n0 '+offsets.length+'\n0000000000 65535 f \n');
+ offsets.slice(1).forEach(o=>add(String(o).padStart(10,'0')+' 00000 n \n'));
+ add(`trailer\n<< /Root 1 0 R /Size ${offsets.length} >>\nstartxref\n${start}\n%%EOF\n`);
+ return new Blob(bytes,{type:'application/pdf'})
+}
 function vSet(){$('#main').innerHTML=`<div class="card"><h2>クラスと教科</h2><div class="grid2"><label class="fld"><span>クラス（1行に1つ）</span><textarea class="inp" id="clsT" style="min-height:120px">${esc(S.classes.join('\n'))}</textarea></label><label class="fld"><span>教科（1行に1つ）</span><textarea class="inp" id="subT" style="min-height:120px">${esc(S.subjects.join('\n'))}</textarea></label></div></div>
   <div class="card"><h2>画質</h2><label class="row">長い辺 <select class="inp" id="maxW">${[1600,2200,3000].map(n=>`<option ${S.maxW===n?'selected':''}>${n}</option>`).join('')}</select> px</label></div>
   <div class="card"><h2>保存</h2><p class="small">写真はこの端末のブラウザの中だけに保存します。使用量：${SHOTS.length}枚・約${Math.round(sum(SHOTS.map(s=>s.blob?.size||0))/1e6)}MB</p></div>`}
-let STREAM=null;
-async function startCam(){const v=$('#vid');if(!v)return;try{if(!STREAM)STREAM=await navigator.mediaDevices.getUserMedia({video:S.camId?{deviceId:{exact:S.camId},width:{ideal:2560},height:{ideal:1440}}:{facingMode:{ideal:'environment'},width:{ideal:2560},height:{ideal:1440}},audio:false});v.srcObject=STREAM;
-  const devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');const cur=STREAM.getVideoTracks()[0]?.getSettings().deviceId;$('#camSel').innerHTML=devs.map((d,i)=>`<option value="${d.deviceId}" ${d.deviceId===cur?'selected':''}>${esc(d.label||'カメラ '+(i+1))}</option>`).join('')}
-  catch(e){const c=$('.cam');if(c)c.innerHTML=`<div class="empty" style="color:#fff">カメラを使えませんでした。「写真から」を使ってください。</div>`}}
-function stopCam(){if(STREAM){STREAM.getTracks().forEach(t=>t.stop());STREAM=null}}
+let STREAM=null,requestId=0;
+async function startCam(){const v=$('#vid');if(!v||!cameraOpen||document.hidden)return;const id=++requestId;try{const stream=STREAM||await navigator.mediaDevices.getUserMedia({video:S.camId?{deviceId:{exact:S.camId},width:{ideal:2560},height:{ideal:1440}}:{facingMode:{ideal:'environment'},width:{ideal:2560},height:{ideal:1440}},audio:false});if(id!==requestId){stream.getTracks().forEach(t=>t.stop());return}STREAM=stream;v.srcObject=STREAM;
+  const devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');if(id!==requestId)return;const cur=STREAM.getVideoTracks()[0]?.getSettings().deviceId;$('#camSel').innerHTML=devs.map((d,i)=>`<option value="${d.deviceId}" ${d.deviceId===cur?'selected':''}>${esc(d.label||'カメラ '+(i+1))}</option>`).join('')}
+  catch(e){
+   if(id!==requestId)return;
+   stopCam();$('#live').hidden=true;$('#intro').hidden=false;
+   $('#err').textContent='カメラを開けません。カメラの許可を確認するか、写真を選んでください。'
+  }}
+function stopCam(){requestId++;cameraOpen=false;if(STREAM){STREAM.getTracks().forEach(t=>t.stop());STREAM=null}}
 async function process(src){const img=src instanceof HTMLCanvasElement?src:await loadImg(src);const W=img.width,H=img.height;let q=findBoard(img,S.kind==='chalk')||[[W*.03,H*.03],[W*.97,H*.03],[W*.97,H*.97],[W*.03,H*.97]];
-  const r=await dialogOpen('四すみを合わせる',`<div id="crop"><canvas id="cc"></canvas>${[0,1,2,3].map(i=>`<div class="h" data-h="${i}"></div>`).join('')}</div><div class="row" style="margin-top:6px"><button type="button" class="btn sm ghost" id="whole">全体を使う</button></div>${metaHTML(S.meta,1)}<label class="fld"><span>メモ（単元・内容など）</span><input class="inp w100" name="memo" value="${esc(S.lastMemo||'')}"></label><label class="fld"><span>日付</span><input class="inp" type="date" name="date" value="${TODAY()}"></label>`,[['やめる','ghost','no'],['保存','main','ok']],d=>{
+  const r=await dialogOpen('四すみを合わせる',`<div id="crop"><canvas id="cc"></canvas>${[0,1,2,3].map(i=>`<div class="h" data-h="${i}"></div>`).join('')}</div><div class="row" style="margin-top:6px"><button type="button" class="btn sm ghost" id="whole">全体を使う</button></div>${metaHTML(S.meta,1)}${folderField(folder)}<label class="fld"><span>メモ（単元・内容など）</span><input class="inp w100" name="memo" value="${esc(S.lastMemo||'')}"></label><label class="fld"><span>日付</span><input class="inp" type="date" name="date" value="${nextDate||TODAY()}"></label>`,[['やめる','ghost','no'],['保存','main','ok']],d=>{
     const cv=d.querySelector('#cc'),box=d.querySelector('#crop');const draw=()=>{const k=Math.min(1,1000/Math.max(W,H));cv.width=W*k;cv.height=H*k;const x=cv.getContext('2d');x.drawImage(img,0,0,cv.width,cv.height);x.fillStyle='rgba(0,0,0,.5)';x.beginPath();x.rect(0,0,cv.width,cv.height);x.moveTo(q[0][0]*k,q[0][1]*k);for(let i=3;i>=0;i--)x.lineTo(q[i][0]*k,q[i][1]*k);x.closePath();x.fill('evenodd');x.strokeStyle='#fbbf24';x.lineWidth=3;x.beginPath();q.forEach((p,i)=>i?x.lineTo(p[0]*k,p[1]*k):x.moveTo(p[0]*k,p[1]*k));x.closePath();x.stroke();const bw=box.clientWidth/cv.width;d.querySelectorAll('[data-h]').forEach(h=>{const p=q[+h.dataset.h];h.style.left=p[0]*k*bw+'px';h.style.top=p[1]*k*bw+'px'})};
     let drag=-1;box.onpointerdown=e=>{const rc=cv.getBoundingClientRect();const px=(e.clientX-rc.left)/rc.width*W,py=(e.clientY-rc.top)/rc.height*H;let bi=-1,bd=1e9;q.forEach((p,i)=>{const dd=Math.hypot(p[0]-px,p[1]-py);if(dd<bd){bd=dd;bi=i}});if(bd<Math.max(W,H)*.15){drag=bi;box.setPointerCapture(e.pointerId)}};box.onpointermove=e=>{if(drag<0)return;const rc=cv.getBoundingClientRect();q[drag]=[Math.max(0,Math.min(W,(e.clientX-rc.left)/rc.width*W)),Math.max(0,Math.min(H,(e.clientY-rc.top)/rc.height*H))];draw()};box.onpointerup=()=>drag=-1;
     d.querySelector('#whole').onclick=()=>{q=[[0,0],[W,0],[W,H],[0,H]];draw()};setTimeout(draw,30);new ResizeObserver(draw).observe(box)});
   if(r.v!=='ok')return;toast('きれいにしています…');await new Promise(r=>setTimeout(r,30));const out=warp(img,q,S.maxW);if(S.enh){if(S.kind==='chalk')chalkEnhance(out);else enhance(out)}if(S.kind==='chalk'&&S.inv)invertForPrint(out);
-  const blob=await toBlob(out);const s={id:uid(),ts:Date.now(),date:r.data.date||TODAY(),cls:r.data.cls,subj:r.data.subj,per:r.data.per,memo:r.data.memo.trim(),kind:S.kind,blob};S.meta={cls:s.cls,subj:s.subj,per:s.per};S.lastMemo=s.memo;save();s.url=URL.createObjectURL(blob);SHOTS.push(s);await putShot(s);toast('保存しました');render()}
+  const blob=await toBlob(out);const s={id:uid(),ts:Date.now(),folder:r.data.folder,date:r.data.date||TODAY(),cls:r.data.cls,subj:r.data.subj,per:r.data.per,memo:r.data.memo.trim(),kind:S.kind,blob};S.meta={cls:s.cls,subj:s.subj,per:s.per};S.lastMemo=s.memo;save();try{await writeShots([s])}catch{toast('保存できませんでした。空き容量を確認してください');return}
+  folder=s.folder;day=s.date;month=day.slice(0,7);nextDate='';S.filt=query='';SEL.clear();s.url=URL.createObjectURL(blob);SHOTS.push(s);toast('保存しました');render()}
 // 板をさがす：黒板は暗いかたまり、ホワイトボードは明るいかたまり
 function findBoard(img,dark){if(!dark)return findPaper(img);const c=document.createElement('canvas');const s=Math.min(1,320/Math.max(img.width,img.height));c.width=img.width*s|0;c.height=img.height*s|0;const x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);const id=x.getImageData(0,0,c.width,c.height);for(let i=0;i<id.data.length;i+=4){id.data[i]=255-id.data[i];id.data[i+1]=255-id.data[i+1];id.data[i+2]=255-id.data[i+2]}x.putImageData(id,0,0);const q=findPaper(c);return q?q.map(([a,b])=>[a/s,b/s]):null}
 // 見る画面
@@ -284,7 +450,80 @@ function openView(s){const el=document.createElement('div');el.id='view';el.inne
   pv.onpointerup=pv.onpointercancel=e=>{P.delete(e.pointerId);if(P.size<2)pin=null};pv.onwheel=e=>{e.preventDefault();const r=pv.getBoundingClientRect();const mx=e.clientX-r.left,my=e.clientY-r.top;const nk=Math.max(.05,k*Math.exp(-e.deltaY*.0015));tx=mx-(mx-tx)*nk/k;ty=my-(my-ty)*nk/k;k=nk;ap()}}
 function dl(s){const a=document.createElement('a');a.href=s.url;a.download=`板書_${s.date}_${s.cls||''}_${s.subj||''}${s.per?'_'+s.per+'限':''}.jpg`;a.click()}
 function printShots(L){printHTML(L.map(s=>`<div style="page-break-after:always;font-family:sans-serif"><div style="font-size:13pt;font-weight:700;margin-bottom:2mm">${jpD(s.date)}　${esc(s.cls||'')}　${esc(s.subj||'')}　${s.per?s.per+'時間目':''}　${esc(s.memo||'')}</div><img src="${s.url}" style="width:100%;max-height:170mm;object-fit:contain;border:.3mm solid #999"></div>`).join(''),'A4 landscape','8mm')}
+// QR化するのは学校側で発行済みの閲覧用URLのみ。外部へ問い合わせない。
+async function linkQR(){
+ const r=await dialogOpen('共有リンクをQRコードにする',`<ol><li>「生徒用PDF」を保存し、学校指定のクラウドに置きます。</li><li>対象のクラスだけが閲覧できるように設定し、閲覧用リンクをコピーします。</li></ol>
+ <label class="fld"><span>板書PDFの共有リンク</span><input type="url" autocomplete="off" autocapitalize="none" spellcheck="false" id="schoolURL" placeholder="https://…" class="inp w100"></label>
+ <p class="small">QRコードはこの端末で作成します。閲覧権限はリンク先で管理してください。</p>
+ <p role="status" id="qrError" style="color:#a32a21"></p>
+ <div id="qrPreview" style="text-align:center"></div>`,[['閉じる','ghost','no'],['QRを作る','main','make'],['画像を保存','main','save']],d=>{
+   const btn=$('[data-v=make]',d),saveBtn=$('[data-v=save]',d),field=$('#schoolURL'),preview=$('#qrPreview');
+   saveBtn.hidden=true;saveBtn.style.display='none';
+   function reset(){preview.replaceChildren();$('#qrError').textContent='';saveBtn.style.display='none';btn.style.display=''}
+   field.oninput=reset;
+   btn.onclick=e=>{
+     e.stopPropagation();reset();let url;
+     try{url=new URL(field.value.trim());if(url.protocol!=='https:'||url.username||url.password)throw Error()}
+     catch{$('#qrError').textContent='https:// から始まる閲覧用リンクを入力してください。';return}
+     try{
+       const qr=qrcode(0,'M');qr.addData(url.href);qr.make();
+       const size=qr.getModuleCount(),unit=8,c=document.createElement('canvas');
+       c.width=c.height=(size+8)*unit;c.style.cssText='display:block;margin:auto;width:min(100%,420px);height:auto;image-rendering:pixelated';
+       const g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,c.width,c.height);g.fillStyle='black';
+       for(let y=0;y<size;y++)for(let x=0;x<size;x++)if(qr.isDark(y,x))g.fillRect((x+4)*unit,(y+4)*unit,unit,unit);
+       preview.style.overflowWrap='anywhere';preview.append(url.hostname,c);
+       saveBtn.hidden=false;saveBtn.style.display='';btn.style.display='none';
+       saveBtn.onclick=ev=>{ev.stopPropagation();c.toBlob(blob=>{if(blob)download('板書QR.png',blob)})};
+       c.scrollIntoView({block:'nearest'})
+     }catch{$('#qrError').textContent='コードを作れませんでした。短い共有リンクをお試しください。'}
+   };
+   field.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)btn.click()}
+ });
+ $('#dlg').replaceChildren()
+}
+async function offerShare(blob,n){
+ const file=new File([blob],'板書.pdf',{type:'application/pdf'});
+ let supported=false;
+ try{supported=!!(navigator.share&&navigator.canShare?.({files:[file]}))}catch{}
+ const r=await dialogOpen('子どもたちに共有',`<p>板書 ${n} 枚を１つのPDFにしました。</p>
+ <p>${supported?'「共有先を選ぶ」から学校の配信アプリを選び、送信先を確認してください。':'このブラウザでは直接共有できません。PDFを保存し、学校の配信ツールに添付してください。'}</p>
+ <p class="small">学校のクラウドに置いた後は「保存した板書」の「リンクをQRに」から共有できます。</p>
+ <div id="sendStatus" role="status"></div>`,[['閉じる','ghost','no'],['PDFを保存','ghost','download'],...(supported?[['共有先を選ぶ','main','send']]:[])],d=>{
+    const send=$('[data-v=send]',d);if(!send)return;
+    send.onclick=async e=>{
+     e.stopPropagation();send.disabled=true;
+     const status=$('#sendStatus',d);
+     try{await navigator.share({files:[file]});status.textContent='共有先のアプリで送信状況を確認してください。'}
+     catch(err){status.textContent=err.name==='AbortError'?'共有をキャンセルしました。':'共有できませんでした。PDFを保存して添付してください。'}
+     finally{send.disabled=false}
+    }
+ });
+ if(r.v==='download')download(file.name,file)
+}
 const ACT={
+  linkQR,
+  share(){return ACT.students(true)},
+  async create(){const n=await newFolder();if(n){if(SEL.size)return ACT.move(n);folder=n;query=S.filt='';resetList()}},
+  async move(v){let target=typeof v==='string'?v:folder;
+   const r=await dialogOpen('選択した板書を移動',folderField(target),[['やめる','ghost','no'],['移動','main','ok']]);if(r.v!=='ok')return;
+   const chosen=SHOTS.filter(s=>SEL.has(s.id));
+   try{await writeShots(chosen.map(s=>({...s,folder:r.data.folder})));chosen.forEach(s=>s.folder=r.data.folder);folder=r.data.folder;resetList();toast('移動しました')}catch{toast('移動できませんでした')}
+  },
+  search(){query=$('#search').value.trim();resetList()},
+  calendar(){calendar=!calendar;resetList()},prev(){shiftMonth(-1)},next(){shiftMonth(1)},allDays(){resetList()},
+  addDay(){nextDate=day;S.tab='cam';SEL.clear();render()},
+  cancelDay(){nextDate='';calendar=false;render()},
+  async students(sharing=false){
+   sharing=sharing===true;
+   const chosen=SHOTS.filter(s=>SEL.has(s.id)).sort((a,b)=>a.date.localeCompare(b.date)||a.ts-b.ts);
+   if(!chosen.length)return;
+   const r=await dialogOpen('生徒用PDFの確認',`<p>選んだ板書${chosen.length}枚だけを日付順にまとめます。メモやクラス名は付きません。</p><div class="warnbox">写真に氏名や顔、個人情報が写っていないか確認してください。</div>${chosen.map(s=>'<img class="w100" src="'+s.url+'">').join('')}<label class="row"><input type="checkbox" name="checked">全ページの内容を確認しました</label>`,[['戻る','ghost','no'],[sharing?'共有用PDFを作成':'PDFを保存','main','ok']],d=>{
+    const ok=$('[data-v=ok]',d);ok.disabled=true;$('[name=checked]',d).onchange=e=>ok.disabled=!e.target.checked
+   });
+   if(r.v!=='ok'||!r.data.checked)return;
+   try{const pdf=await studentPDF(chosen);if(sharing)return await offerShare(pdf,chosen.length);download('板書.pdf',pdf);toast('保存したPDFを学校の配信ツールで共有してください')}catch{toast('PDFを保存できませんでした。枚数を減らして再度お試しください')}
+  },
+
   async snap(){const v=$('#vid');if(!v?.videoWidth)return toast('カメラの準備ができていません');const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);process(c)},
   printSel(){printShots(SHOTS.filter(s=>SEL.has(s.id)))},dlSel(){SHOTS.filter(s=>SEL.has(s.id)).forEach((s,i)=>setTimeout(()=>dl(s),i*300))},
   async delSel(){if(!(await confirmBox(`${SEL.size}枚を消しますか？`,'消す','warn')))return;for(const id of SEL){await delShot(id);const i=SHOTS.findIndex(s=>s.id===id);if(i>=0){URL.revokeObjectURL(SHOTS[i].url);SHOTS.splice(i,1)}}SEL.clear();render()},
@@ -292,17 +531,18 @@ const ACT={
 document.addEventListener('click',async e=>{
   const vx=e.target.closest('[data-vx]');if(vx){const el=$('#view');const s=SHOTS.find(x=>x.id===el.dataset.id);const k=vx.dataset.vx;if(k==='close'){el.remove();render()}else if(k==='dl')dl(s);else if(k==='print')printShots([s]);else if(k==='del'){if(await confirmBox('この板書を消しますか？','消す','warn')){await delShot(s.id);SHOTS.splice(SHOTS.indexOf(s),1);el.remove();render()}}
     else if(k==='edit'){const r=await dialogOpen('情報',`${metaHTML(s,1)}<label class="fld"><span>メモ</span><input class="inp w100" name="memo" value="${esc(s.memo||'')}"></label><label class="fld"><span>日付</span><input class="inp" type="date" name="date" value="${s.date}"></label>`,[['やめる','ghost','no'],['保存','main','ok']]);if(r.v==='ok'){Object.assign(s,{cls:r.data.cls,subj:r.data.subj,per:r.data.per,memo:r.data.memo.trim(),date:r.data.date||s.date});await putShot(s);el.remove();openView(s)}}return}
-  const t=e.target.closest('[data-tab]');if(t){S.tab=t.dataset.tab;save();render();return}
+  const t=e.target.closest('[data-tab]');if(t){SEL.clear();nextDate="";S.tab=t.dataset.tab;save();render();return}
   const ts=e.target.closest('[data-tsel]');if(ts){const id=ts.dataset.tsel;SEL.has(id)?SEL.delete(id):SEL.add(id);render();return}
   const op=e.target.closest('[data-open]');if(op){openView(SHOTS.find(s=>s.id===op.dataset.open));return}
-  const el=e.target.closest('[data-kind],[data-filt]');if(el){if(el.dataset.kind)S.kind=el.dataset.kind;else S.filt=el.dataset.filt;save();render();return}
+  const el=e.target.closest('[data-kind],[data-filt]');if(el){SEL.clear();if(el.dataset.kind)S.kind=el.dataset.kind;else S.filt=el.dataset.filt;save();render();return}
   const a=e.target.closest('[data-act]');if(a&&ACT[a.dataset.act]&&!a.closest('dialog'))ACT[a.dataset.act](a)});
-document.addEventListener('change',async e=>{const el=e.target;if(el.id==='camSel'){S.camId=el.value;save();stopCam();startCam();return}
+document.addEventListener('change',async e=>{const el=e.target;if(el.id==='folder'){folder=el.value;resetList();return}
+  if(el.id==='camSel'){S.camId=el.value;save();stopCam();cameraOpen=true;startCam();return}
   if(el.id==='fileIn'){for(const f of [...el.files]){const u=URL.createObjectURL(f);await process(u);URL.revokeObjectURL(u)}return}
   if(el.dataset.meta){S.meta[el.dataset.meta]=el.value;save();return}
   if(el.id==='enh')S.enh=el.checked;else if(el.id==='inv')S.inv=el.checked;else if(el.id==='maxW')S.maxW=+el.value;else if(el.id==='clsT')S.classes=el.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);else if(el.id==='subT')S.subjects=el.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);else return;save()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#view')){$('#view').remove();render()}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCam();else if(S.tab==='cam')startCam()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){const resume=cameraOpen;stopCam();cameraOpen=resume;}else if(S.tab==='cam')startCam()});
 $('#logo').onclick=()=>{S.tab='cam';render()};
 load();(async()=>{await loadShots();render();registerSW()})();
 
@@ -310,8 +550,8 @@ load();(async()=>{await loadShots();render();registerSW()})();
 (function(){const ft=document.querySelector('footer');if(!ft||ft.querySelector('.bk-btn'))return;
 const seg=location.pathname.split('/').filter(s=>s&&!/\.html?$/.test(s));const slug=decodeURIComponent(seg[seg.length-1]||'app');
 const mine=k=>k===slug||k.startsWith(slug+'.')||k.startsWith(slug+'-')||k.startsWith(slug+'_');
-const b=document.createElement('button');b.className='btn sm ghost bk-btn';b.textContent='💾 バックアップ';b.style.marginLeft='6px';ft.appendChild(b);
-b.onclick=async()=>{const keys=Object.keys(localStorage).filter(mine);const r=await dialogOpen('バックアップ',`<p>この端末に保存されている「${esc(document.title.split('｜')[0])}」のデータを、ファイルに書き出したり、書き出したファイルからもどしたりできます。</p><p class="small muted">いま保存されているデータ：${keys.length}件。写真など一部のアプリの画像は入りません。</p>`,[['とじる','ghost',0],['ファイルからもどす','',2],['書き出す','main',1]]);
+const b=document.createElement('button');b.className='btn sm ghost bk-btn';b.textContent='設定のバックアップ';b.style.marginLeft='6px';ft.appendChild(b);
+b.onclick=async()=>{const keys=Object.keys(localStorage).filter(mine);const r=await dialogOpen('バックアップ',`<p>写真は対象外です。この端末に保存されている「${esc(document.title.split('｜')[0])}」のデータを、ファイルに書き出したり、書き出したファイルからもどしたりできます。</p><p class="small muted">いま保存されているデータ：${keys.length}件。写真など一部のアプリの画像は入りません。</p>`,[['とじる','ghost',0],['ファイルからもどす','',2],['書き出す','main',1]]);
  if(r.v===1){const data={};keys.forEach(k=>data[k]=localStorage.getItem(k));const d=new Date();download(`${slug}_バックアップ_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.json`,JSON.stringify({app:slug,at:d.toISOString(),data}))}
  if(r.v===2){const f=await pickFile('.json,application/json');if(!f)return;let o;try{o=JSON.parse(f.text)}catch(e){toast('読みこめないファイルです');return}if(!o||!o.data||(o.app&&o.app!==slug)){toast('このアプリのバックアップではありません');return}if(!await confirmBox('いまのデータをバックアップの内容に置きかえます。よろしいですか？','もどす'))return;Object.keys(localStorage).filter(mine).forEach(k=>localStorage.removeItem(k));Object.entries(o.data).forEach(([k,v])=>{if(mine(k))localStorage.setItem(k,v)});location.reload()}}})();
 </script>
