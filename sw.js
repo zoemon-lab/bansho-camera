@@ -1,6 +1,6 @@
 // オフラインでも動くようにアプリ本体をキャッシュ（index.html を変えたら CACHE の番号を上げる）
-const CACHE='bansho-camera-v2';
-const ASSETS=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
+const CACHE='bansho-camera-v5';
+const ASSETS=['./','./index.html','./manifest.json', './qrcode.js','./board.webp','./rail.webp','./yusei.ttf','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
 // 新しい版を入れるときは、ブラウザの一時保存（HTTPキャッシュ）を通さずに必ずサーバーから取る
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS.map(u=>new Request(u,{cache:'reload'})))));self.skipWaiting()});
 // 同じドメインのほかのアプリのキャッシュは消さない
