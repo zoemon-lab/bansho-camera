@@ -190,7 +190,7 @@ nav.tabs{justify-content:space-between;gap:0;margin:0 0 13px}nav.tabs button,nav
 </style>
 <script src="qrcode.js"></script>
 <style>.dlg-f{padding:10px;gap:5px}.dlg-f .btn{font-size:14px;padding:9px 10px}dialog[open]{max-height:94dvh;display:flex;flex-direction:column}.dlg-b{min-height:0}.dlg-f,.dlg-h{flex:none}</style>
-</head>
+<style>#drivePanel,.dlg-b{overflow-wrap:anywhere}#drivePanel .entry{padding:10px 0;border-top:1px solid var(--line);font-size:14px}#drivePanel summary{font-weight:bold;cursor:pointer}</style></head>
 <body>
 <div class="wrap">
   <header class="top">
@@ -315,7 +315,7 @@ function render(){
  $('#tabs').innerHTML=TABS.map(([k,n])=>`<button class="${S.tab===k?'on':''}" aria-pressed="${S.tab===k}" data-tab="${k}">${icon(k)}${n}</button>`).join('');
  $('#hdrR').textContent=jpD(TODAY());
  if(S.tab!=='cam')stopCam();
- ({cam:vCam,gal:vGal,set:vSet})[S.tab]()
+ ({cam:vCam,gal:vGal,set:vSet})[S.tab]();if(S.tab==="set")driveSettings()
 }
 function metaHTML(m=S.meta,named=''){return `<div class="grid3"><label class="fld"><span>クラス</span><select class="inp w100" ${named?'name="cls"':'data-meta="cls"'}><option value="">—</option>${S.classes.map(c=>`<option ${m.cls===c?'selected':''}>${esc(c)}</option>`).join('')}</select></label><label class="fld"><span>教科</span><select class="inp w100" ${named?'name="subj"':'data-meta="subj"'}><option value="">—</option>${S.subjects.map(c=>`<option ${m.subj===c?'selected':''}>${esc(c)}</option>`).join('')}</select></label><label class="fld"><span>時間</span><select class="inp w100" ${named?'name="per"':'data-meta="per"'}><option value="">—</option>${['1','2','3','4','5','6','7'].map(p=>`<option value="${p}" ${m.per===p?'selected':''}>${p}時間目</option>`).join('')}</select></label></div>`}
 const diagram=`<svg class="diagram" aria-hidden="true" viewBox="0 0 360 134" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4">
@@ -386,7 +386,7 @@ function vGal(){
  <div class="row" style="margin:10px 0"><input type="search" id="search" class="inp" style="flex:1" aria-label="メモ検索" placeholder="単元名・メモを検索" value="${esc(query)}"><button class="btn sm" data-act="search">検索</button></div>
  <div class="chips"><button class="chip sm ${!f?'on':''}" data-filt="">ぜんぶ</button>${[...S.classes,...S.subjects].map(x=>`<button class="chip sm ${f===x?'on':''}" data-filt="${esc(x)}">${esc(x)}</button>`).join('')}<button class="chip sm ${calendar?'on':''}" data-act="calendar">${calendar?'一覧へ':'カレンダー'}</button><button class="chip sm" data-act="linkQR">リンクをQRに</button></div>
  ${calendar?monthGrid(L):''}
- ${SEL.size?`<div class="row tools"><b>${SEL.size}枚選択中</b><button class="btn sm" data-act="move">フォルダへ移動</button><button class="btn sm main" data-act="students">生徒用PDF</button><button class="btn sm main" data-act="share">子どもたちに共有</button><button class="btn sm main" data-act="printSel">欠席者用に印刷</button><button class="btn sm ghost" data-act="dlSel">画像で保存</button><button class="btn sm ghost" data-act="delSel">消す</button><button class="btn sm" data-act="clrSel">選択解除</button></div>`:'<div class="small muted" style="margin-top:10px">写真右上の丸で選択 → 子どもたちに共有・印刷</div>'}</div>
+ ${SEL.size?`<div class="row tools"><b>${SEL.size}枚選択中</b><button class="btn sm" data-act="move">フォルダへ移動</button><button class="btn sm main" data-act="students">生徒用PDF</button>${driveEnabled()?'<button class="btn sm main" data-act="publishBoards">生徒に公開</button>':''}<button class="btn sm main" data-act="share">子どもたちに共有</button><button class="btn sm main" data-act="printSel">欠席者用に印刷</button><button class="btn sm ghost" data-act="dlSel">画像で保存</button><button class="btn sm ghost" data-act="delSel">消す</button><button class="btn sm" data-act="clrSel">選択解除</button></div>`:'<div class="small muted" style="margin-top:10px">写真右上の丸で選択 → 子どもたちに共有・印刷</div>'}</div>
  ${Object.keys(byD).sort().reverse().map(d=>`<h3>${esc(d)}　${byD[d].length}枚</h3><div class="gal">${byD[d].map(giHTML).join('')}</div>`).join('')||'<div class="card empty">該当する板書はありません</div>'}`
 }
 function shiftMonth(n){const d=parseD(month+'-01');d.setMonth(d.getMonth()+n);month=ymd(d).slice(0,7);resetList()}
@@ -421,8 +421,8 @@ async function studentPDF(rows){
  return new Blob(bytes,{type:'application/pdf'})
 }
 function vSet(){$('#main').innerHTML=`<div class="card"><h2>クラスと教科</h2><div class="grid2"><label class="fld"><span>クラス（1行に1つ）</span><textarea class="inp" id="clsT" style="min-height:120px">${esc(S.classes.join('\n'))}</textarea></label><label class="fld"><span>教科（1行に1つ）</span><textarea class="inp" id="subT" style="min-height:120px">${esc(S.subjects.join('\n'))}</textarea></label></div></div>
-  <div class="card"><h2>画質</h2><label class="row">長い辺 <select class="inp" id="maxW">${[1600,2200,3000].map(n=>`<option ${S.maxW===n?'selected':''}>${n}</option>`).join('')}</select> px</label></div>
-  <div class="card"><h2>保存</h2><p class="small">写真はこの端末のブラウザの中だけに保存します。使用量：${SHOTS.length}枚・約${Math.round(sum(SHOTS.map(s=>s.blob?.size||0))/1e6)}MB</p></div>`}
+  <div class="card" id="drivePanel"></div><div class="card"><h2>画質</h2><label class="row">長い辺 <select class="inp" id="maxW">${[1600,2200,3000].map(n=>`<option ${S.maxW===n?'selected':''}>${n}</option>`).join('')}</select> px</label></div>
+  <div class="card"><h2>保存</h2><p class="small">写真の原本はこのブラウザに保存されます。公開したPDFは選んだ同期フォルダにも保存されます。使用量：${SHOTS.length}枚・約${Math.round(sum(SHOTS.map(s=>s.blob?.size||0))/1e6)}MB</p></div>`}
 let STREAM=null,requestId=0;
 async function startCam(){const v=$('#vid');if(!v||!cameraOpen||document.hidden)return;const id=++requestId;try{const stream=STREAM||await navigator.mediaDevices.getUserMedia({video:S.camId?{deviceId:{exact:S.camId},width:{ideal:2560},height:{ideal:1440}}:{facingMode:{ideal:'environment'},width:{ideal:2560},height:{ideal:1440}},audio:false});if(id!==requestId){stream.getTracks().forEach(t=>t.stop());return}STREAM=stream;v.srcObject=STREAM;
   const devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');if(id!==requestId)return;const cur=STREAM.getVideoTracks()[0]?.getSettings().deviceId;$('#camSel').innerHTML=devs.map((d,i)=>`<option value="${d.deviceId}" ${d.deviceId===cur?'selected':''}>${esc(d.label||'カメラ '+(i+1))}</option>`).join('')}
@@ -439,7 +439,10 @@ async function process(src){const img=src instanceof HTMLCanvasElement?src:await
     d.querySelector('#whole').onclick=()=>{q=[[0,0],[W,0],[W,H],[0,H]];draw()};setTimeout(draw,30);new ResizeObserver(draw).observe(box)});
   if(r.v!=='ok')return;toast('きれいにしています…');await new Promise(r=>setTimeout(r,30));const out=warp(img,q,S.maxW);if(S.enh){if(S.kind==='chalk')chalkEnhance(out);else enhance(out)}if(S.kind==='chalk'&&S.inv)invertForPrint(out);
   const blob=await toBlob(out);const s={id:uid(),ts:Date.now(),folder:r.data.folder,date:r.data.date||TODAY(),cls:r.data.cls,subj:r.data.subj,per:r.data.per,memo:r.data.memo.trim(),kind:S.kind,blob};S.meta={cls:s.cls,subj:s.subj,per:s.per};S.lastMemo=s.memo;save();try{await writeShots([s])}catch{toast('保存できませんでした。空き容量を確認してください');return}
-  folder=s.folder;day=s.date;month=day.slice(0,7);nextDate='';S.filt=query='';SEL.clear();s.url=URL.createObjectURL(blob);SHOTS.push(s);toast('保存しました');render()}
+  folder=s.folder;day=s.date;month=day.slice(0,7);nextDate='';S.filt=query='';SEL.clear();s.url=URL.createObjectURL(blob);SHOTS.push(s);render();toast('保存しました',driveEnabled()?'生徒に公開':'共有する',()=>{
+ if(!SHOTS.includes(s)||$('#dlg').open)return;
+ $('#toast').classList.remove('on');SEL.clear();SEL.add(s.id);publishBoards()
+ })}
 // 板をさがす：黒板は暗いかたまり、ホワイトボードは明るいかたまり
 function findBoard(img,dark){if(!dark)return findPaper(img);const c=document.createElement('canvas');const s=Math.min(1,320/Math.max(img.width,img.height));c.width=img.width*s|0;c.height=img.height*s|0;const x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);const id=x.getImageData(0,0,c.width,c.height);for(let i=0;i<id.data.length;i+=4){id.data[i]=255-id.data[i];id.data[i+1]=255-id.data[i+1];id.data[i+2]=255-id.data[i+2]}x.putImageData(id,0,0);const q=findPaper(c);return q?q.map(([a,b])=>[a/s,b/s]):null}
 // 見る画面
@@ -451,9 +454,137 @@ function openView(s){const el=document.createElement('div');el.id='view';el.inne
 function dl(s){const a=document.createElement('a');a.href=s.url;a.download=`板書_${s.date}_${s.cls||''}_${s.subj||''}${s.per?'_'+s.per+'限':''}.jpg`;a.click()}
 function printShots(L){printHTML(L.map(s=>`<div style="page-break-after:always;font-family:sans-serif"><div style="font-size:13pt;font-weight:700;margin-bottom:2mm">${jpD(s.date)}　${esc(s.cls||'')}　${esc(s.subj||'')}　${s.per?s.per+'時間目':''}　${esc(s.memo||'')}</div><img src="${s.url}" style="width:100%;max-height:170mm;object-fit:contain;border:.3mm solid #999"></div>`).join(''),'A4 landscape','8mm')}
 // QR化するのは学校側で発行済みの閲覧用URLのみ。外部へ問い合わせない。
-async function linkQR(){
- const r=await dialogOpen('共有リンクをQRコードにする',`<ol><li>「生徒用PDF」を保存し、学校指定のクラウドに置きます。</li><li>対象のクラスだけが閲覧できるように設定し、閲覧用リンクをコピーします。</li></ol>
- <label class="fld"><span>板書PDFの共有リンク</span><input type="url" autocomplete="off" autocapitalize="none" spellcheck="false" id="schoolURL" placeholder="https://…" class="inp w100"></label>
+// 同期フォルダへの許可と配布履歴は設定のJSONに含めない。
+const driveStore=(()=>{
+ let db;
+ return async(method,key,item)=>{
+  if(!db)db=await new Promise((ok,fail)=>{
+   const open=indexedDB.open('bansho-folder-publishing',1);
+   open.onupgradeneeded=()=>open.result.createObjectStore('entries');
+   open.onsuccess=()=>ok(open.result);open.onerror=()=>fail(open.error)
+  });
+  return new Promise((ok,fail)=>{
+   const tx=db.transaction('entries',method==='getAll'?'readonly':'readwrite'),store=tx.objectStore('entries');
+   const req=method==='put'?store.put(item,key):method==='delete'?store.delete(key):store.getAll();
+   tx.oncomplete=()=>ok(req.result);tx.onabort=()=>fail(tx.error)
+  })
+ }
+})();
+const driveEnabled=()=>typeof window.showDirectoryPicker==='function';
+const driveNote='学校用OneDrive内にクラス専用のフォルダを作り、そのクラスだけに閲覧権限を付けてください。';
+async function driveSettings(){
+ const panel=$('#drivePanel');if(!panel)return;
+ try{
+ const data=await driveStore('getAll'),targets=data.filter(x=>x.kind==="destination"),logs=data.filter(x=>x.file).sort((a,b)=>b.time-a.time);
+ const classes=[...new Set([...S.classes,...targets.map(t=>t.cls)])];
+ panel.innerHTML=`<h2>OneDriveで生徒に公開</h2><p class="small">${driveNote} アプリは閲覧権限を変更しません。学校で承認された端末で、板書専用のフォルダだけを選んでください。</p>
+ <div class="note">${driveEnabled()?'クラスを選び、同期フォルダを登録 → 閲覧用リンクを貼り付け → 同じQRを繰り返し使用。':'直接保存と取り消しはPC版Chrome・Edgeで利用できます。ここでは固定QRの登録と「子どもたちに共有」が使えます。'}</div>
+ <label class="fld"><span>クラス</span><select id="destClass" class="inp w100">${classes.map(n=>'<option>'+esc(n)+'</option>').join('')}</select></label>
+ <div id="driveDetails"></div>
+ <details ${logs.length?'open':''}><summary>このブラウザの公開履歴（${logs.length}件）</summary>
+ <p class="small">取り消すと同期先から配布用PDFを削除します。原本は残ります。配布済みのコピーは回収できません。</p>
+ ${logs.map((e,i)=>`<div class="row entry"><div><strong>${esc(e.cls)} ／ ${esc(e.dirName)}</strong><br>${esc(e.name)}（${e.count}枚）</div><button class="btn sm ghost" data-retract="${i}" ${driveEnabled()?'':'disabled'}>公開を取り消す</button></div>`).join('')}</details>`;
+ const picker=$('#destClass',panel);
+ function show(){
+ const cls=picker.value,target=targets.find(t=>t.cls===cls),details=$('#driveDetails',panel);
+ if(!cls){details.textContent='先にクラスを入力してください。';return}
+ let dir=target?.dir;
+ details.innerHTML=`<div class="row"><button class="btn sm" id="pickDir" ${driveEnabled()?'':'disabled'}>同期フォルダを選ぶ</button><b id="dirName">${esc(dir?.name||'未登録')}</b></div>
+ <label class="fld" style="margin-top:14px"><span>同じフォルダの閲覧用リンク（固定QR用・任意）</span><input type="url" autocomplete="off" class="inp w100" placeholder="https://…" id="destURL" value="${esc(target?.url||'')}"></label>
+ <label class="row small"><input id="audience" type="checkbox">保存先・リンクと閲覧できるクラスを確認しました</label>
+ <div class="row" style="margin:12px 0"><button class="btn main sm" id="destSave">登録する</button>${target?.url?'<button class="btn sm" id="fixedQR">固定QRを表示</button>':''}${target?'<button class="btn ghost sm" id="unlink">登録解除</button>':''}</div>`;
+ const key='dest:'+cls,check=$('#audience',details),urlBox=$('#destURL',details);
+ urlBox.oninput=()=>{check.checked=false};
+ $('#pickDir',details).onclick=async()=>{
+  try{
+   const selected=await window.showDirectoryPicker({mode:'readwrite',id:'bansho-class'});
+   {
+    for(const t of targets)if(t.dir&&t.cls!==cls&&await t.dir.isSameEntry(selected))return toast('別のクラスが使用しているフォルダです')
+   }
+   dir=selected;$('#dirName',details).textContent=dir.name;check.checked=false;urlBox.value=''
+  }catch(e){if(e.name!=='AbortError')toast('フォルダへのアクセスを許可してください')}
+ };
+ $('#destSave',details).onclick=async()=>{
+  let url=urlBox.value.trim();
+  if(!dir&&!url)return toast('保存先または閲覧用リンクを指定してください');
+  if(url){try{const u=new URL(url);if(u.protocol!=='https:'||u.username||u.password)throw Error();url=u.href}catch{return toast('https:// の閲覧用リンクを入力してください')}}
+  if(targets.some(t=>t.cls!==cls&&url&&t.url===url))return toast('他のクラスと同じリンクです');
+  if(!check.checked)return toast('閲覧権限を確認してください');
+  try{await driveStore('put',key,{cls,dir,url,kind:'destination'});toast('登録しました');await driveSettings();const p=$('#destClass');if(p){p.value=cls;p.onchange()}}catch{toast('登録できません。ブラウザの保存設定を確認してください')}
+ };
+ const qr=$('#fixedQR',details);if(qr)qr.onclick=()=>linkQR(target.url);
+ const unlink=$('#unlink',details);if(unlink)unlink.onclick=async()=>{
+  if(await confirmBox('この端末の登録を解除します。配布済みのPDFとOneDriveの閲覧権限は残ります。')){await driveStore('delete',key);driveSettings()}
+ }
+ }
+ picker.onchange=show;show();
+ for(const button of $$('[data-retract]',panel))button.onclick=()=>retract(logs[+button.dataset.retract]);
+ }catch{panel.textContent='保存先を読み込めません。ブラウザの保存設定を確認してください。'}
+}
+async function digest(file){
+ const h=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());return Array.from(new Uint8Array(h)).join('-')
+}
+async function authorize(dir){
+ if(await dir.requestPermission({mode:'readwrite'})!=='granted')throw Error('permission')
+}
+async function retract(record){
+ if(!await confirmBox(record.cls+' ／ '+record.dirName+'\n'+record.name+'\nこのPDFを同期フォルダから削除しますか？','公開を取り消す','warn'))return;
+ try{
+  await authorize(record.file);
+  const file=await record.file.getFileHandle(record.name);
+  if(!(await record.handle.isSameEntry(file))||await digest(await file.getFile())!==record.hash)return toast('ファイルが変更されたので削除を中止しました');
+  await record.file.removeEntry(record.name);
+  await driveStore('delete',record.key);await driveSettings();toast('同期フォルダから削除しました。OneDriveの同期をご確認ください')
+ }catch(e){toast(e.name==='NotFoundError'?'元の場所にPDFがありません。OneDriveを確認してください':'取り消せません。フォルダの許可と同期状態を確認してください')}
+}
+let publishing=false;
+async function publishBoards(){
+ if(publishing)return;
+ const list=SHOTS.filter(s=>SEL.has(s.id)).sort((a,b)=>a.date.localeCompare(b.date)||a.ts-b.ts);
+ if(!list.length)return;
+ const cls=list[0].cls;
+ if(list.some(s=>s.cls!==cls))return toast('同じクラスの板書だけを選んでください');
+ if(!driveEnabled())return ACT.students(true);
+ publishing=true;
+ try{
+ const targets=(await driveStore('getAll')).filter(t=>t.dir&&S.classes.includes(t.cls)&&(!cls||t.cls===cls));
+ if(!targets.length){
+  const r=await dialogOpen('OneDriveの保存先を登録',esc(cls||'クラス')+' の保存先が未登録です。設定で同期フォルダを選んでください。',[['戻る','ghost','no'],['設定を開く','main','set']]);
+  if(r.v==='set'){S.tab='set';render();$('#drivePanel').scrollIntoView()}return
+ }
+ let target=targets[0];
+ if(!cls){
+  const r=await dialogOpen('公開するクラスを指定','<p>この板書にはクラスが登録されていません。</p><select class="inp w100" name="dest"><option value="">選択してください</option>'+targets.map((t,i)=>'<option value="'+i+'">'+esc(t.cls)+'</option>').join('')+'</select>',[['戻る','ghost','no'],['確認へ','main','ok']]);
+  if(r.v!=='ok'||!r.data.dest)return;target=targets[+r.data.dest]
+ }
+ const dir=target.dir;
+ const r=await dialogOpen('生徒に公開する前に',`<div class="note">公開先　${esc(target.cls)}<br>同期フォルダ　${esc(dir.name)}<br>${list.length}枚 ／ ${esc(list[0].date)}</div>
+ <p>板書だけをPDFにします。フォルダにアクセスできる人全員が閲覧できます。</p>
+ ${list.map(s=>'<img class="w100" src="'+s.url+'">').join('')}
+ <label class="row"><input name="approved" type="checkbox">公開先と全ページの氏名・顔の写り込みを確認しました</label>`,[['戻る','ghost','no'],['生徒に公開','main','ok']],d=>{
+ const ok=$('[data-v=ok]',d);ok.disabled=true;$('[name=approved]',d).onchange=e=>ok.disabled=!e.target.checked
+ });
+ if(r.v!=='ok'||!r.data.approved)return;
+ await authorize(dir);
+ const pdf=await studentPDF(list),hash=await digest(pdf),id=crypto.randomUUID(),key='published:'+id;
+ const name='板書_'+list[0].date+'_'+id.slice(0,12)+'.pdf';
+ try{await dir.getFileHandle(name);return toast('同名ファイルがあります。再試行してください')}catch(e){if(e.name!=='NotFoundError')throw e}
+ const handle=await dir.getFileHandle(name,{create:true});
+ const stream=await handle.createWritable();
+ try{await stream.write(pdf);await stream.close()}catch(e){await stream.abort().catch(()=>{});throw e}
+ SEL.clear();render();
+ try{await driveStore('put',key,{key,file:dir,handle,name,hash,time:Date.now(),count:list.length,cls:target.cls,dirName:dir.name})}
+ catch{await dialogOpen('PDFは保存済みです','履歴を保存できませんでした。取り消しはOneDrive側で行ってください。<br>'+esc(name));return}
+ const done=await dialogOpen('同期フォルダに保存しました',esc(target.cls)+' ／ '+esc(dir.name)+'<br>'+esc(name)+'<p>OneDriveで同期完了を確認してください。取り消しは「設定」→「公開履歴」から行えます。</p>',[['閉じる','ghost','no'],...(target.url?[['固定QRを表示','main','qr']]:[])]);
+ if(done.v==='qr')await linkQR(target.url)
+ }catch(e){toast('保存を確認できません。同期フォルダの許可・空き容量と保存先を確認してください')}
+ finally{publishing=false}
+}
+async function linkQR(fixed){
+ if(typeof fixed!=='string')fixed='';
+ 
+ const r=await dialogOpen(fixed?'クラスの固定QR':'共有リンクをQRコードにする',`<ol ${fixed?'hidden':''}><li>「生徒用PDF」を保存し、学校指定のクラウドに置きます。</li><li>対象のクラスだけが閲覧できるように設定し、閲覧用リンクをコピーします。</li></ol>
+ <label class="fld"><span>板書・フォルダの共有リンク</span><input type="url" autocomplete="off" autocapitalize="none" spellcheck="false" id="schoolURL" placeholder="https://…" class="inp w100"></label>
  <p class="small">QRコードはこの端末で作成します。閲覧権限はリンク先で管理してください。</p>
  <p role="status" id="qrError" style="color:#a32a21"></p>
  <div id="qrPreview" style="text-align:center"></div>`,[['閉じる','ghost','no'],['QRを作る','main','make'],['画像を保存','main','save']],d=>{
@@ -477,7 +608,7 @@ async function linkQR(){
        c.scrollIntoView({block:'nearest'})
      }catch{$('#qrError').textContent='コードを作れませんでした。短い共有リンクをお試しください。'}
    };
-   field.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)btn.click()}
+   if(fixed){field.value=fixed;field.readOnly=true;btn.click()}field.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)btn.click()}
  });
  $('#dlg').replaceChildren()
 }
@@ -501,7 +632,7 @@ async function offerShare(blob,n){
  if(r.v==='download')download(file.name,file)
 }
 const ACT={
-  linkQR,
+  linkQR,publishBoards,
   share(){return ACT.students(true)},
   async create(){const n=await newFolder();if(n){if(SEL.size)return ACT.move(n);folder=n;query=S.filt='';resetList()}},
   async move(v){let target=typeof v==='string'?v:folder;
@@ -540,7 +671,7 @@ document.addEventListener('change',async e=>{const el=e.target;if(el.id==='folde
   if(el.id==='camSel'){S.camId=el.value;save();stopCam();cameraOpen=true;startCam();return}
   if(el.id==='fileIn'){for(const f of [...el.files]){const u=URL.createObjectURL(f);await process(u);URL.revokeObjectURL(u)}return}
   if(el.dataset.meta){S.meta[el.dataset.meta]=el.value;save();return}
-  if(el.id==='enh')S.enh=el.checked;else if(el.id==='inv')S.inv=el.checked;else if(el.id==='maxW')S.maxW=+el.value;else if(el.id==='clsT')S.classes=el.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);else if(el.id==='subT')S.subjects=el.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);else return;save()});
+  if(el.id==='enh')S.enh=el.checked;else if(el.id==='inv')S.inv=el.checked;else if(el.id==='maxW')S.maxW=+el.value;else if(el.id==='clsT')S.classes=el.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);else if(el.id==='subT')S.subjects=el.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);else return;save();if(el.id==="clsT")driveSettings()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#view')){$('#view').remove();render()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){const resume=cameraOpen;stopCam();cameraOpen=resume;}else if(S.tab==='cam')startCam()});
 $('#logo').onclick=()=>{S.tab='cam';render()};
